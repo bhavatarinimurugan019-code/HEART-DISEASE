@@ -1,0 +1,404 @@
+# ================= IMPORT LIBRARIES =================
+
+import pandas as pd
+import numpy as np
+
+from sklearn.model_selection import train_test_split
+from sklearn.tree import DecisionTreeClassifier
+from sklearn.ensemble import RandomForestClassifier
+
+from sklearn.metrics import accuracy_score
+from sklearn.metrics import confusion_matrix
+from sklearn.metrics import classification_report
+
+
+
+# ================= STEP 1 : LOAD DATA =================
+
+print("\n==== LOAD DATA ====\n")
+
+df = pd.read_csv(
+    r"C:\Users\user\Downloads\archive (7)\heart.csv"
+)
+
+print(df.head())
+
+
+
+# ================= STEP 2 : DATA INFORMATION =================
+
+print("\n==== DATA INFORMATION ====\n")
+
+print("Shape:")
+print(df.shape)
+
+print("\nColumns:")
+print(df.columns)
+
+print("\nMissing Values:")
+print(df.isnull().sum())
+
+
+
+# ================= STEP 3 : REMOVE MISSING VALUES =================
+
+df = df.dropna()
+
+print("\n==== AFTER REMOVING MISSING VALUES ====\n")
+
+print(df.isnull().sum())
+
+
+
+# ================= STEP 4 : INPUTS AND TARGET =================
+
+inputs = df.drop(
+    "target",
+    axis=1
+)
+
+target = df["target"]
+
+print("\n==== INPUT FEATURES ====\n")
+
+print(inputs.head())
+
+print("\n==== TARGET ====\n")
+
+print(target.head())
+
+
+
+# ================= STEP 5 : TRAIN TEST SPLIT =================
+
+inputs_train, inputs_test, target_train, target_test = train_test_split(
+
+    inputs,
+
+    target,
+
+    test_size=0.30,
+
+    random_state=42
+
+)
+
+print("\nTraining Shape:")
+
+print(inputs_train.shape)
+
+print("\nTesting Shape:")
+
+print(inputs_test.shape)
+
+
+
+# ======================================================
+# DECISION TREE
+# ======================================================
+
+print("\n===== DECISION TREE =====\n")
+
+dt_model = DecisionTreeClassifier(
+
+    criterion="gini",
+
+    random_state=42
+
+)
+
+dt_model.fit(
+
+    inputs_train,
+
+    target_train
+
+)
+
+dt_prediction = dt_model.predict(
+
+    inputs_test
+
+)
+
+print("Decision Tree Accuracy:")
+
+print(
+
+    accuracy_score(
+
+        target_test,
+
+        dt_prediction
+
+    )
+
+)
+
+print("\nConfusion Matrix:")
+
+print(
+
+    confusion_matrix(
+
+        target_test,
+
+        dt_prediction
+
+    )
+
+)
+
+print("\nClassification Report:")
+
+print(
+
+    classification_report(
+
+        target_test,
+
+        dt_prediction
+
+    )
+
+)
+
+
+
+# ======================================================
+# RANDOM FOREST
+# ======================================================
+
+print("\n===== RANDOM FOREST =====\n")
+
+rf_model = RandomForestClassifier(
+
+    n_estimators=100,
+
+    criterion="gini",
+
+    random_state=42
+
+)
+
+rf_model.fit(
+
+    inputs_train,
+
+    target_train
+
+)
+
+rf_prediction = rf_model.predict(
+
+    inputs_test
+
+)
+
+print("Random Forest Accuracy:")
+
+print(
+
+    accuracy_score(
+
+        target_test,
+
+        rf_prediction
+
+    )
+
+)
+
+print("\nConfusion Matrix:")
+
+print(
+
+    confusion_matrix(
+
+        target_test,
+
+        rf_prediction
+
+    )
+
+)
+
+print("\nClassification Report:")
+
+print(
+
+    classification_report(
+
+        target_test,
+
+        rf_prediction
+
+    )
+
+)
+
+
+
+# ======================================================
+# NEW PATIENT PREDICTION
+# ======================================================
+
+print("\n===== NEW PATIENT PREDICTION =====\n")
+
+# Example values:
+# age,sex,cp,trestbps,chol,fbs,restecg,
+# thalach,exang,oldpeak,slope,ca,thal
+
+new_patient = [[63,1,3,145,233,1,0,150,0,2.3,0,0,1]]
+
+prediction = rf_model.predict(
+    new_patient
+)
+
+print("Prediction:", prediction)
+
+if prediction[0] == 1:
+
+    print("Heart Disease Detected")
+
+else:
+
+    print("No Heart Disease")
+==== LOAD DATA ====
+
+   age  sex  cp  trestbps  chol  fbs  restecg  thalach  exang  oldpeak  slope  \
+0   52    1   0       125   212    0        1      168      0      1.0      2   
+1   53    1   0       140   203    1        0      155      1      3.1      0   
+2   70    1   0       145   174    0        1      125      1      2.6      0   
+3   61    1   0       148   203    0        1      161      0      0.0      2   
+4   62    0   0       138   294    1        1      106      0      1.9      1   
+
+   ca  thal  target  
+0   2     3       0  
+1   0     3       0  
+2   0     3       0  
+3   1     3       0  
+4   3     2       0  
+
+==== DATA INFORMATION ====
+
+Shape:
+(1025, 14)
+
+Columns:
+Index(['age', 'sex', 'cp', 'trestbps', 'chol', 'fbs', 'restecg', 'thalach',
+       'exang', 'oldpeak', 'slope', 'ca', 'thal', 'target'],
+      dtype='object')
+
+Missing Values:
+age         0
+sex         0
+cp          0
+trestbps    0
+chol        0
+fbs         0
+restecg     0
+thalach     0
+exang       0
+oldpeak     0
+slope       0
+ca          0
+thal        0
+target      0
+dtype: int64
+
+==== AFTER REMOVING MISSING VALUES ====
+
+age         0
+sex         0
+cp          0
+trestbps    0
+chol        0
+fbs         0
+restecg     0
+thalach     0
+exang       0
+oldpeak     0
+slope       0
+ca          0
+thal        0
+target      0
+dtype: int64
+
+==== INPUT FEATURES ====
+
+   age  sex  cp  trestbps  chol  fbs  restecg  thalach  exang  oldpeak  slope  \
+0   52    1   0       125   212    0        1      168      0      1.0      2   
+1   53    1   0       140   203    1        0      155      1      3.1      0   
+2   70    1   0       145   174    0        1      125      1      2.6      0   
+3   61    1   0       148   203    0        1      161      0      0.0      2   
+4   62    0   0       138   294    1        1      106      0      1.9      1   
+
+   ca  thal  
+0   2     3  
+1   0     3  
+2   0     3  
+3   1     3  
+4   3     2  
+
+==== TARGET ====
+
+0    0
+1    0
+2    0
+3    0
+4    0
+Name: target, dtype: int64
+
+Training Shape:
+(717, 13)
+
+Testing Shape:
+(308, 13)
+
+===== DECISION TREE =====
+
+Decision Tree Accuracy:
+0.9707792207792207
+
+Confusion Matrix:
+[[159   0]
+ [  9 140]]
+
+Classification Report:
+              precision    recall  f1-score   support
+
+           0       0.95      1.00      0.97       159
+           1       1.00      0.94      0.97       149
+
+    accuracy                           0.97       308
+   macro avg       0.97      0.97      0.97       308
+weighted avg       0.97      0.97      0.97       308
+
+
+===== RANDOM FOREST =====
+
+Random Forest Accuracy:
+0.9805194805194806
+
+Confusion Matrix:
+[[159   0]
+ [  6 143]]
+
+Classification Report:
+              precision    recall  f1-score   support
+
+           0       0.96      1.00      0.98       159
+           1       1.00      0.96      0.98       149
+
+    accuracy                           0.98       308
+   macro avg       0.98      0.98      0.98       308
+weighted avg       0.98      0.98      0.98       308
+
+
+===== NEW PATIENT PREDICTION =====
+
+Prediction: [1]
+Heart Disease Detected
+ 
+ 
